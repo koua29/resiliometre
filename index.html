@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résiliomètre</title>
+<style>
+:root{--ink:#1d2333;--muted:#5d667a;--line:#dde1ea;--bg:#f5f6fa;--card:#fff;--accent:#3f4c8a;--accent-soft:#e8ebf7;
+--nc:#8a8f9c;--nr:#c0392b;--int:#d9822b;--moy:#c9a227;--res:#2e8b57;--radius:10px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45}
+button,input,textarea,select{font:inherit;color:inherit}
+header.top{background:var(--accent);color:#fff;display:flex;align-items:center;gap:18px;padding:10px 22px;position:sticky;top:0;z-index:20}
+header.top h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+header.top h1 small{font-weight:400;opacity:.75;font-size:12px;margin-left:6px}
+header.top nav{display:flex;gap:4px;margin-left:12px}
+header.top nav a{color:#dfe3f5;text-decoration:none;padding:6px 12px;border-radius:7px}
+header.top nav a.on,header.top nav a:hover{background:rgba(255,255,255,.16);color:#fff}
+header.top .save{margin-left:auto;font-size:12px;opacity:.8}
+main{max-width:1180px;margin:0 auto;padding:22px}
+h2{font-size:20px;margin:0 0 14px}
+h3{font-size:15px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.btn{border:1px solid var(--line);background:#fff;padding:7px 13px;border-radius:8px;cursor:pointer;white-space:nowrap}
+a.btn{text-decoration:none;color:var(--ink);display:inline-block}
+.btn:hover{border-color:var(--accent)}
+a.btn.primary{color:#fff}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{color:#b3261e}
+.btn.danger:hover{border-color:#b3261e}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:4px 9px;font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11.5px;background:var(--accent-soft);color:var(--accent);font-weight:600;white-space:nowrap}
+.pill.grey{background:#eceef3;color:#555d70}
+.pill.green{background:#e3f3ea;color:#1f7a4d}
+.pill.orange{background:#fbeedd;color:#a35a00}
+.pill.red{background:#f8e3e1;color:#a12a20}
+label.f{display:block;font-size:12px;color:var(--muted);margin:10px 0 3px}
+input.f,textarea.f,select.f{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea.f{min-height:64px;resize:vertical}
+input.f:focus,textarea.f:focus,select.f:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+table.t{width:100%;border-collapse:collapse}
+table.t th,table.t td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{font-size:12px;color:var(--muted);font-weight:600}
+table.t td.num,table.t th.num{text-align:right;white-space:nowrap}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.notice{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:8px;margin-bottom:14px}
+.notice.warn{border-left-color:#d9822b;background:#fdf3e6}
+.notice.err{border-left-color:#b3261e;background:#fbe9e7}
+/* evaluation */
+.eval{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+.side{position:sticky;top:66px}
+.side a{display:flex;justify-content:space-between;gap:6px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--ink);cursor:pointer}
+.side a:hover{background:#eceef6}
+.side a.on{background:var(--accent);color:#fff}
+.side a .sc{font-size:12px;opacity:.8;white-space:nowrap}
+.crit{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.crit .head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.crit .code{font-weight:700;color:var(--accent);white-space:nowrap}
+.crit .lbl{font-weight:600;flex:1;min-width:200px}
+.crit .desc{color:var(--muted);margin:6px 0 0}
+.rates{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.rate{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.rate small{font-weight:400;opacity:.75;margin-left:4px}
+.rate:hover{border-color:#9aa3bd}
+.rate.on[data-v=NC]{background:var(--nc);border-color:var(--nc);color:#fff}
+.rate.on[data-v=NR]{background:var(--nr);border-color:var(--nr);color:#fff}
+.rate.on[data-v=INTENTION]{background:var(--int);border-color:var(--int);color:#fff}
+.rate.on[data-v=MOYEN]{background:var(--moy);border-color:var(--moy);color:#fff}
+.rate.on[data-v=RESULTAT]{background:var(--res);border-color:var(--res);color:#fff}
+details.reco{margin-top:8px}
+details.reco summary{cursor:pointer;color:var(--accent);font-size:12.5px}
+details.reco ul{margin:6px 0 0;padding-left:18px;color:#3b4253;font-size:13px}
+.just{margin-top:8px}
+.just textarea{min-height:44px}
+/* synthesis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.kpi b{display:block;font-size:26px;color:var(--accent)}
+.kpi span{color:var(--muted);font-size:12px}
+.bar{height:9px;background:#eceef3;border-radius:6px;overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;border-radius:6px}
+.lvl-faible{background:#2e8b57}.lvl-modere{background:#c9a227}.lvl-haut{background:#d9822b}.lvl-critique{background:#c0392b}.lvl-na{background:#b8bdc9}
+.synth{display:grid;grid-template-columns:360px 1fr;gap:14px;align-items:start}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,40,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:#fff;border-radius:12px;padding:20px 22px;max-width:560px;width:92%;max-height:86vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal h3{margin-top:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2333;color:#fff;padding:10px 18px;border-radius:10px;z-index:60;font-size:13px;max-width:80%}
+.drop{border:2px dashed var(--line);border-radius:var(--radius);padding:18px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.print-only{display:none}
+@media (max-width:820px){.eval,.synth{grid-template-columns:1fr}.side{position:static}.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff;font-size:11px}
+  header.top,.no-print{display:none!important}
+  .print-only{display:block}
+  main{padding:0;max-width:none}
+  .card,.kpi{break-inside:avoid;border-color:#ccc}
+  .synth{grid-template-columns:300px 1fr}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Résiliomètre<small>Évaluation de la résilience numérique</small></h1>
+  <nav>
+    <a href="#/campagnes" data-nav="campagnes">Campagnes</a>
+    <a href="#/referentiel" data-nav="referentiel">Référentiel</a>
+    <a href="#/donnees" data-nav="donnees">Sauvegarde</a>
+    <a href="#/apropos" data-nav="apropos">À propos</a>
+  </nav>
+  <span class="save" id="saveState"></span>
+</header>
+<main id="app"></main>
+<input type="file" id="filePicker" hidden>
+
+<script>
+"use strict";
+/* =====================================================================
+   Résiliomètre — outil autonome d'évaluation (un seul fichier HTML, sans serveur).
+   Outil indépendant : ni l'aDRI ni le projet OpenIRN ne l'éditent ni ne l'approuvent.
+   Calcul repris d'OpenIRN v1.6.0 (official_rnr_scoring_service.dart),
+   lecture du référentiel reprise de l'API OpenIRN 0.10.0 (_adri_parse_workbook).
+   ===================================================================== */
+
+const APP_VERSION = "1.0.0";
+const STORE_KEY = "resiliometre.workspace.v1";
+const GITLAB_API = "https://gitlab.com/api/v4";
+const ADRI_PROJECT = "digitalresilienceinitiative/adri-irn";
+const ADRI_SOURCE_URL = "https://gitlab.com/digitalresilienceinitiative/adri-irn";
+const ADRI_LICENSE = "CC BY-NC-ND 4.0";
+
+const ANSWERS = [
+  {v:"NC", short:"N.C.", long:"Non concerné", score:null},
+  {v:"NR", short:"NR", long:"Non résilient", score:10},
+  {v:"INTENTION", short:"Intention", long:"Intention", score:25},
+  {v:"MOYEN", short:"Moyen", long:"Moyen", score:50},
+  {v:"RESULTAT", short:"Résultat", long:"Résultat", score:95},
+];
+const ANSWER_BY_V = Object.fromEntries(ANSWERS.map(a => [a.v, a]));
+const SCOPES = [
+  {v:"organization", label:"Organisation"},
+  {v:"businessFunction", label:"Fonction métier"},
+  {v:"criticalSystem", label:"Système critique"},
+  {v:"asset", label:"Actif numérique"},
+  {v:"unknown", label:"Inconnue"},
+];
+const SCOPE_LABEL = Object.fromEntries(SCOPES.map(s => [s.v, s.label]));
+const STATUSES = {draft:"Brouillon", validated:"Validé", archived:"Archivé"};
+const CRITICALITY = {1:"Standard", 2:"Modérée", 3:"Élevée", 4:"Critique"};
+const DEFAULT_PILLAR_LABELS = {
+  "RES-1":"Résilience stratégique","RES-2":"Résilience économique et juridique","RES-3":"Résilience Data & IA",
+  "RES-4":"Résilience opérationnelle","RES-5":"Résilience Supply-Chain","RES-6":"Résilience Technologique",
+  "RES-7":"Résilience Sécurité","RES-8":"Résilience Environnementale"};
+const PILLAR_RE = /^RES-[1-8]$/;
+const CRITERION_RE = /^(RES-[1-8])([.-])([0-9]+)$/;
+const VERSION_RE = /(?:Questionnaire_IRN|R\S{1,2}f\S{1,2}rentiel[\s_]+IRN)_v\.?([0-9]+(?:\.[0-9]+)*)\.xlsx$/i;
+const EXPECTED_HEADERS = {
+  "Dimension":"pillarId","ID":"sourceCode","Intitulé du critère":"label","Critère":"shortLabel",
+  "Description (objectif)":"description","Portée du critère":"sourceScope",
+  "Références réglementaires (TBD)":"regulatoryReferences","Recommandations":"recommendations"};
+
+/* ------------------------------ utilitaires ------------------------------ */
+const $ = sel => document.querySelector(sel);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now().toString(36) + Math.random().toString(36).slice(2));
+const nowIso = () => new Date().toISOString();
+const fmtScore = s => s == null ? "N/A" : s.toFixed(1).replace(".", ",") + " %";
+const fmtPct = r => Math.round(r * 100) + " %";
+const fmtDate = iso => iso ? new Date(iso).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"}) : "—";
+const round4 = v => v == null ? null : Number(v.toFixed(4));
+const cleanMulti = v => String(v ?? "").replace(/\s+/g, " ").trim();
+const norm = v => v == null ? "" : String(v).trim();
+const slug = s => String(s || "campagne").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 60) || "campagne";
+const today = () => new Date().toISOString().slice(0, 10).replace(/-/g, "");
+
+function toast(msg, ms = 2800) {
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+function modal(html, buttons) {
+  return new Promise(resolve => {
+    const bg = document.createElement("div"); bg.className = "modal-bg";
+    bg.innerHTML = `<div class="modal">${html}<div class="row" style="justify-content:flex-end;margin-top:16px">${
+      buttons.map((b, i) => `<button class="btn ${b.cls || ""}" data-i="${i}">${esc(b.label)}</button>`).join("")}</div></div>`;
+    bg.addEventListener("click", e => {
+      const b = e.target.closest("button[data-i]");
+      if (b) { const v = buttons[+b.dataset.i].value; const form = {};
+        bg.querySelectorAll("[name]").forEach(el => form[el.name] = el.type === "checkbox" ? el.checked : el.value);
+        bg.remove(); resolve({value:v, form}); }
+      else if (e.target === bg) { bg.remove(); resolve({value:null, form:{}}); }
+    });
+    document.body.appendChild(bg);
+    const first = bg.querySelector("input,textarea,select"); if (first) first.focus();
+  });
+}
+const confirmBox = async (html, okLabel = "Confirmer", danger = false) =>
+  (await modal(html, [{label:"Annuler", value:false}, {label:okLabel, value:true, cls: danger ? "primary danger" : "primary"}])).value === true;
+
+function download(name, text, mime = "application/json") {
+  const blob = new Blob([text], {type: mime + ";charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function pickFile(accept) {
+  return new Promise(resolve => {
+    const fp = $("#filePicker"); fp.value = ""; fp.accept = accept;
+    fp.onchange = () => resolve(fp.files[0] || null); fp.click();
+  });
+}
+
+/* SHA-256 : WebCrypto, avec repli JS si le contexte n'est pas sécurisé. */
+async function sha256Hex(buf) {
+  const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+  if (window.crypto && crypto.subtle) {
+    try { const h = await crypto.subtle.digest("SHA-256", bytes);
+      return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join(""); } catch (e) {}
+  }
+  const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const l = bytes.length, nBlocks = ((l + 9 + 63) >> 6), m = new Uint8Array(nBlocks * 64);
+  m.set(bytes); m[l] = 0x80; const dv = new DataView(m.buffer);
+  dv.setUint32(m.length - 4, (l * 8) >>> 0); dv.setUint32(m.length - 8, Math.floor(l / 0x20000000));
+  const w = new Uint32Array(64), r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let b = 0; b < nBlocks; b++) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(b * 64 + i * 4);
+    for (let i = 16; i < 64; i++) { const s0 = r(w[i-15],7) ^ r(w[i-15],18) ^ (w[i-15] >>> 3), s1 = r(w[i-2],17) ^ r(w[i-2],19) ^ (w[i-2] >>> 10); w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0; }
+    let [a, bb, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e,6) ^ r(e,11) ^ r(e,25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0;
+      const t2 = ((r(a,2) ^ r(a,13) ^ r(a,22)) + ((a & bb) ^ (a & c) ^ (bb & c))) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+    }
+    H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+c)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0;
+  }
+  return H.map(x => (x >>> 0).toString(16).padStart(8, "0")).join("");
+}
+
+/* ---------------------- lecture XLSX (zip + XML natifs) ---------------------- */
+async function unzip(arrayBuffer) {
+  const dv = new DataView(arrayBuffer), u8 = new Uint8Array(arrayBuffer), td = new TextDecoder();
+  let e = arrayBuffer.byteLength - 22;
+  while (e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("Fichier non reconnu : ce n'est pas un classeur .xlsx.");
+  const count = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  const entries = {};
+  for (let i = 0; i < count; i++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("Archive .xlsx corrompue.");
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const lho = dv.getUint32(p + 42, true), name = td.decode(u8.subarray(p + 46, p + 46 + nlen));
+    entries[name] = {method, csize, lho}; p += 46 + nlen + elen + clen;
+  }
+  return {
+    has: n => n in entries,
+    async text(name) {
+      const f = entries[name]; if (!f) return null;
+      const start = f.lho + 30 + dv.getUint16(f.lho + 26, true) + dv.getUint16(f.lho + 28, true);
+      const data = u8.slice(start, start + f.csize);
+      if (f.method === 0) return td.decode(data);
+      if (f.method !== 8) throw new Error("Compression non prise en charge dans le .xlsx.");
+      if (typeof DecompressionStream === "undefined") throw new Error("Navigateur trop ancien : décompression indisponible.");
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return td.decode(await new Response(stream).arrayBuffer());
+    }
+  };
+}
+const xml = s => { const d = new DOMParser().parseFromString(s, "application/xml");
+  if (d.getElementsByTagName("parsererror").length) throw new Error("XML illisible dans le classeur."); return d; };
+const tags = (node, name) => [...node.getElementsByTagNameNS("*", name)];
+function colIndex(ref) { let n = 0; for (const ch of ref.replace(/[0-9]/g, "")) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; }
+function textOf(node) { // concatène les <t> en ignorant la phonétique <rPh>
+  return tags(node, "t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join("");
+}
+async function readWorkbook(arrayBuffer) {
+  const zip = await unzip(arrayBuffer);
+  const wbXml = await zip.text("xl/workbook.xml"); if (!wbXml) throw new Error("Classeur .xlsx invalide (workbook.xml absent).");
+  const rels = xml(await zip.text("xl/_rels/workbook.xml.rels"));
+  const relTarget = {}; tags(rels, "Relationship").forEach(r => relTarget[r.getAttribute("Id")] = r.getAttribute("Target"));
+  const shared = zip.has("xl/sharedStrings.xml") ? tags(xml(await zip.text("xl/sharedStrings.xml")), "si").map(textOf) : [];
+  const sheets = {};
+  for (const s of tags(xml(wbXml), "sheet")) {
+    const rid = s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id") || s.getAttribute("r:id");
+    let target = relTarget[rid] || ""; target = target.startsWith("/") ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
+    sheets[s.getAttribute("name")] = target;
+  }
+  return {
+    names: Object.keys(sheets),
+    async rows(name) { // [{r: numéroLigne, v: [valeurs]}]
+      const doc = xml(await zip.text(sheets[name]));
+      return tags(doc, "row").map(row => {
+        const v = [];
+        tags(row, "c").forEach(c => {
+          const t = c.getAttribute("t"), vn = tags(c, "v")[0];
+          let val = null;
+          if (t === "s") val = vn ? shared[+vn.textContent] : null;
+          else if (t === "inlineStr") val = textOf(c);
+          else if (vn) val = vn.textContent;
+          v[colIndex(c.getAttribute("r"))] = val;
+        });
+        return {r: +row.getAttribute("r"), v};
+      });
+    }
+  };
+}
+
+/* ------------- conversion du classeur aDRI (portage de l'API OpenIRN) ------------- */
+const scopeFromLabel = v => { const s = norm(v).toLowerCase();
+  if (s.includes("actif")) return "asset"; if (s.includes("système") || s.includes("systeme")) return "criticalSystem";
+  if (s.includes("fonction") || s.includes("organisation")) return "organization"; return "unknown"; };
+const normalizeCode = v => { const m = norm(v).match(CRITERION_RE); return m ? `${m[1]}.${m[3]}` : norm(v); };
+const sortKey = code => { let m = String(code).match(CRITERION_RE); if (m) return [+m[1].split("-")[1], +m[3]];
+  m = String(code).match(/^RES-([1-8])$/); return m ? [+m[1], 0] : [99, 99]; };
+const cmpCodes = (a, b) => { const x = sortKey(a), y = sortKey(b); return x[0] - y[0] || x[1] - y[1]; };
+const versionFromName = n => { const m = String(n || "").match(VERSION_RE); return m ? "v" + m[1] : "unknown"; };
+const versionKey = v => String(v || "").toLowerCase().replace(/^v/, "").split(".").map(x => parseInt(x, 10) || 0);
+const cmpVersions = (a, b) => { const x = versionKey(a), y = versionKey(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+
+async function parseAdriWorkbook(arrayBuffer, meta) {
+  const wb = await readWorkbook(arrayBuffer);
+  if (!wb.names.includes("Référentiel v1")) throw new Error("Onglet « Référentiel v1 » introuvable : ce n'est pas un référentiel aDRI IRN.");
+  const warnings = [];
+  const pillarLabels = {...DEFAULT_PILLAR_LABELS};
+  if (wb.names.includes("Grille V1")) {
+    for (const row of await wb.rows("Grille V1")) {
+      const first = norm(row.v[0]); if (!first.includes("RES-")) continue;
+      const m = first.match(/(RES-[1-8])/); if (!m) continue;
+      const label = cleanMulti(first.replace(/\(?\s*RES-[1-8]\s*\)?/g, ""));
+      if (label) pillarLabels[m[1]] = label;
+    }
+  }
+  const rows = await wb.rows("Référentiel v1");
+  let header = null;
+  for (const row of rows) { const vals = row.v.map(norm);
+    if (vals.includes("Dimension") && vals.includes("ID") && vals.includes("Intitulé du critère")) { header = {r: row.r, vals}; break; } }
+  if (!header) throw new Error("Ligne d'en-tête introuvable dans l'onglet « Référentiel v1 ».");
+  const byCode = {}, seen = new Set();
+  for (const row of rows) {
+    if (row.r <= header.r) continue;
+    const raw = {};
+    header.vals.forEach((h, i) => { if (EXPECTED_HEADERS[h]) raw[EXPECTED_HEADERS[h]] = norm(row.v[i]); });
+    const src = raw.sourceCode || ""; if (!CRITERION_RE.test(src)) continue;
+    const code = normalizeCode(src); let pillarId = raw.pillarId || code.split(".")[0];
+    if (!PILLAR_RE.test(pillarId)) { warnings.push(`Ligne ${row.r} : dimension invalide « ${pillarId} » pour ${src}`); pillarId = code.split(".")[0]; }
+    if (src !== code) warnings.push(`Ligne ${row.r} : identifiant normalisé ${src} → ${code}`);
+    if (seen.has(src)) warnings.push(`Ligne ${row.r} : doublon ${src}`); seen.add(src);
+    const label = cleanMulti(raw.label) || cleanMulti(raw.shortLabel);
+    if (!label) warnings.push(`Ligne ${row.r} : critère ${code} sans libellé`);
+    byCode[code] = {id: code, code, sourceCode: src, pillarId, label, shortLabel: cleanMulti(raw.shortLabel),
+      description: cleanMulti(raw.description), scope: scopeFromLabel(raw.sourceScope), sourceScope: cleanMulti(raw.sourceScope),
+      regulatoryReferences: cleanMulti(raw.regulatoryReferences), recommendations: cleanMulti(raw.recommendations), active: true,
+      source: {sheet: "Référentiel v1", row: row.r}};
+  }
+  const pillars = Object.keys(pillarLabels).filter(c => PILLAR_RE.test(c)).sort(cmpCodes).map(c => ({id: c, code: c, label: pillarLabels[c]}));
+  const criteria = Object.values(byCode).sort((a, b) => cmpCodes(a.code, b.code));
+  const version = meta.version && meta.version !== "unknown" ? meta.version : versionFromName(meta.fileName);
+  return finalizeReferential({
+    id: `adri-irn-${version}`, version, importedAt: nowIso(),
+    source: {type: meta.type || "file", url: ADRI_SOURCE_URL, projectPath: ADRI_PROJECT, defaultBranch: meta.defaultBranch || "",
+      filePath: meta.filePath || meta.fileName || "", commitSha: meta.commitSha || "", blobId: meta.blobId || "",
+      checksumSha256: await sha256Hex(arrayBuffer), license: ADRI_LICENSE},
+    pillars, criteria, importWarnings: warnings});
+}
+function finalizeReferential(ref) {
+  ref.criteria = (ref.criteria || []).map(c => ({...c, active: c.active !== false && String(c.active) !== "False"}));
+  const errors = [], warnings = [...(ref.importWarnings || [])];
+  if ((ref.pillars || []).length !== 8) errors.push(`Nombre de piliers inattendu : ${(ref.pillars || []).length} au lieu de 8.`);
+  if (!ref.criteria.length) errors.push("Aucun critère extrait du fichier.");
+  const pillarIds = new Set((ref.pillars || []).map(p => p.id));
+  ref.criteria.forEach(c => {
+    if (!pillarIds.has(c.pillarId)) errors.push(`Critère ${c.id} rattaché à un pilier inconnu (${c.pillarId}).`);
+    if (c.scope === "unknown") warnings.push(`Critère ${c.id} : portée non reconnue (« ${c.sourceScope} »).`);
+  });
+  ref.pillars.forEach(p => { if (!ref.criteria.some(c => c.pillarId === p.id)) warnings.push(`Pilier ${p.id} sans critère.`); });
+  ref.validation = {ok: errors.length === 0, errors, warnings, criteriaCount: ref.criteria.length, pillarCount: ref.pillars.length};
+  return ref;
+}
+const refKey = ref => `${ref.id}@${(ref.source?.checksumSha256 || ref.checksumSha256 || "local").slice(0, 12)}`;
+
+/* -------------------------- GitLab aDRI (CORS ouvert) -------------------------- */
+async function gitlabJson(path, params = {}) {
+  const url = `${GITLAB_API}${path}?${new URLSearchParams(params)}`;
+  const r = await fetch(url, {headers: {Accept: "application/json"}});
+  if (!r.ok) throw new Error(`GitLab a répondu HTTP ${r.status}.`);
+  return {data: await r.json(), next: r.headers.get("x-next-page")};
+}
+async function remoteLatest() {
+  const pid = encodeURIComponent(ADRI_PROJECT);
+  const project = (await gitlabJson(`/projects/${pid}`)).data;
+  const branch = project.default_branch || "main";
+  const items = []; let page = "1";
+  while (page) { const res = await gitlabJson(`/projects/${pid}/repository/tree`, {recursive: "true", per_page: "100", ref: branch, page});
+    items.push(...res.data); page = res.next; if (items.length > 2000) break; }
+  const cands = items.filter(it => it.type === "blob" && VERSION_RE.test(it.name))
+    .map(it => ({version: versionFromName(it.name), fileName: it.name, filePath: it.path, blobId: it.id, defaultBranch: branch}));
+  if (!cands.length) throw new Error("Aucun fichier Référentiel_IRN_v*.xlsx trouvé dans le dépôt aDRI.");
+  cands.sort((a, b) => cmpVersions(b.version, a.version));
+  const best = cands[0];
+  try { const c = (await gitlabJson(`/projects/${pid}/repository/commits`, {path: best.filePath, ref_name: branch, per_page: "1"})).data;
+    best.commitSha = c[0]?.id || ""; best.commitDate = c[0]?.committed_date || ""; } catch (e) { best.commitSha = ""; }
+  return best;
+}
+async function downloadRemote(remote) {
+  const pid = encodeURIComponent(ADRI_PROJECT), fp = encodeURIComponent(remote.filePath);
+  const r = await fetch(`${GITLAB_API}/projects/${pid}/repository/files/${fp}/raw?ref=${encodeURIComponent(remote.defaultBranch)}`);
+  if (!r.ok) throw new Error(`Téléchargement impossible (HTTP ${r.status}).`);
+  const buf = await r.arrayBuffer();
+  if (buf.byteLength < 1024 || new Uint8Array(buf)[0] !== 0x50) throw new Error("Le fichier téléchargé n'est pas un .xlsx valide.");
+  return buf;
+}
+
+/* --------------------------- espace de travail local --------------------------- */
+let W = load();
+function emptyWorkspace() { return {format: "resiliometre.workspace", version: 1, referentials: {}, currentRef: null, campaigns: [], history: []}; }
+function load() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const w = JSON.parse(raw); if (w && w.format === "resiliometre.workspace") return w; } }
+  catch (e) { console.warn(e); }
+  return emptyWorkspace();
+}
+let saveTimer = null;
+function save(immediate = false) {
+  const doIt = () => {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(W)); $("#saveState").textContent = "Enregistré localement · " + new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}); }
+    catch (e) { $("#saveState").textContent = "⚠ Enregistrement impossible"; toast("Le navigateur refuse l'enregistrement (" + e.name + "). Exportez vos données en JSON."); }
+  };
+  clearTimeout(saveTimer); if (immediate) doIt(); else saveTimer = setTimeout(doIt, 250);
+}
+const currentRef = () => W.currentRef ? W.referentials[W.currentRef] : null;
+const refOf = camp => W.referentials[camp.refKey] || null;
+const campaignById = id => W.campaigns.find(c => c.id === id);
+function installReferential(ref, origin) {
+  const key = refKey(ref);
+  const existed = !!W.referentials[key];
+  W.referentials[key] = ref;
+  const cur = currentRef();
+  if (!cur || cmpVersions(ref.version, cur.version) >= 0) W.currentRef = key;
+  if (!existed) W.history.unshift({at: nowIso(), key, version: ref.version, origin, checksum: ref.source?.checksumSha256 || ""});
+  save(true); return {key, existed};
+}
+
+/* ------------------------------- moteur de calcul -------------------------------
+   Repris à l'identique d'OpenIRN :
+   - score d'un ensemble de critères = moyenne arithmétique des valeurs cotées
+     (NR 10, Intention 25, Moyen 50, Résultat 95) ; N.C. exclu du score mais compté
+     dans la complétude ; non renseigné exclu des deux.
+   - campagne avec actifs : pré-score E de chaque actif = moyenne géométrique des
+     scores de piliers > 0 ; score SI = EXP(SOMME(D × LN(E)) / SOMME(D)), D = criticité 1..4. */
+function summarize(criteria, answers) {
+  const s = {total: 0, answered: 0, NC: 0, NR: 0, INTENTION: 0, MOYEN: 0, RESULTAT: 0, notAnswered: 0, points: 0};
+  for (const c of criteria) {
+    if (!c.active) continue; s.total++;
+    const a = answers[c.id]?.answer;
+    if (a && ANSWER_BY_V[a]) { s[a]++; s.answered++; if (ANSWER_BY_V[a].score != null) s.points += ANSWER_BY_V[a].score; }
+    else s.notAnswered++;
+  }
+  s.scored = s.NR + s.INTENTION + s.MOYEN + s.RESULTAT;
+  s.score = s.scored ? s.points / s.scored : null;
+  s.completion = s.total ? s.answered / s.total : 0;
+  return s;
+}
+function sumSummaries(list) {
+  const s = {total: 0, answered: 0, NC: 0, NR: 0, INTENTION: 0, MOYEN: 0, RESULTAT: 0, notAnswered: 0, points: 0};
+  list.forEach(x => Object.keys(s).forEach(k => s[k] += x[k]));
+  s.scored = s.NR + s.INTENTION + s.MOYEN + s.RESULTAT;
+  s.score = s.scored ? s.points / s.scored : null; s.completion = s.total ? s.answered / s.total : 0; return s;
+}
+const isAssetScoped = camp => (camp.assets || []).length > 0;
+const answerKey = (camp, assetId, critId) => isAssetScoped(camp) ? `asset:${assetId}:criterion:${critId}` : critId;
+function answersForAsset(camp, assetId) {
+  const prefix = `asset:${assetId}:criterion:`, out = {};
+  for (const [k, v] of Object.entries(camp.answers || {})) if (k.startsWith(prefix) && k.length > prefix.length) out[k.slice(prefix.length)] = v;
+  return out;
+}
+const critWeight = a => { const n = parseInt(String(a.criticality ?? "1").trim(), 10); return n >= 1 && n <= 4 ? n : 1; };
+function computeCampaign(camp, ref) {
+  const crit = ref.criteria.filter(c => c.active);
+  const byPillar = sets => Object.fromEntries(ref.pillars.map(p => [p.id, sets(crit.filter(c => c.pillarId === p.id))]));
+  const scopesPresent = SCOPES.filter(s => crit.some(c => c.scope === s.v)).map(s => s.v);
+  if (!isAssetScoped(camp)) {
+    const ans = camp.answers || {};
+    const global = summarize(crit, ans);
+    return {global, maturity: global.score, pillars: byPillar(cs => summarize(cs, ans)),
+      scopes: Object.fromEntries(scopesPresent.map(s => [s, summarize(crit.filter(c => c.scope === s), ans)])), assets: [], weightTotal: global.score == null ? 0 : 1};
+  }
+  const assets = camp.assets.map(a => {
+    const ans = answersForAsset(camp, a.id);
+    const pillars = byPillar(cs => summarize(cs, ans));
+    const ps = Object.values(pillars).map(s => s.score).filter(x => x != null && x > 0);
+    const E = ps.length ? Math.exp(ps.reduce((t, x) => t + Math.log(x), 0) / ps.length) : null;
+    return {asset: a, weight: critWeight(a), summary: summarize(crit, ans), pillars, score: E, scoredPillars: ps.length};
+  });
+  let lsum = 0, wsum = 0;
+  assets.forEach(x => { if (x.score != null && x.score > 0) { lsum += x.weight * Math.log(x.score); wsum += x.weight; } });
+  const all = id => camp.assets.map(a => answersForAsset(camp, a.id));
+  const per = all();
+  return {
+    global: sumSummaries(per.map(ans => summarize(crit, ans))),
+    maturity: wsum ? Math.exp(lsum / wsum) : null,
+    pillars: Object.fromEntries(ref.pillars.map(p => [p.id, sumSummaries(per.map(ans => summarize(crit.filter(c => c.pillarId === p.id), ans)))])),
+    scopes: Object.fromEntries(scopesPresent.map(s => [s, sumSummaries(per.map(ans => summarize(crit.filter(c => c.scope === s), ans)))])),
+    assets, weightTotal: wsum};
+}
+function level(score) {
+  if (score == null) return {k: "na", label: "Non évalué"};
+  if (score >= 80) return {k: "faible", label: "Risque faible"};
+  if (score >= 60) return {k: "modere", label: "Risque modéré"};
+  if (score >= 40) return {k: "haut", label: "Risque haut"};
+  return {k: "critique", label: "Risque critique"};
+}
+function splitReco(text) { // « Intention : … Moyens : … Résultats : … »
+  const t = String(text || ""); if (!t) return [];
+  const re = /(Intention|Moyens?|Résultats?)\s*:/gi, marks = [];
+  let m; while ((m = re.exec(t))) marks.push({i: m.index, end: re.lastIndex, k: m[1]});
+  if (!marks.length) return [{k: "", t}];
+  return marks.map((mk, j) => ({k: mk.k, t: t.slice(mk.end, j + 1 < marks.length ? marks[j + 1].i : t.length).trim()}));
+}
+
+/* ------------------------------------ vues ------------------------------------ */
+const app = $("#app");
+let ui = {pillar: null, asset: null, refSearch: "", refScope: "", campFilter: ""};
+
+function route() {
+  const parts = location.hash.replace(/^#\/?/, "").split("/");
+  const page = parts[0] || "campagnes";
+  document.querySelectorAll("header nav a").forEach(a => a.classList.toggle("on", a.dataset.nav === page || (page === "campagne" && a.dataset.nav === "campagnes")));
+  if (page === "referentiel") return viewReferential();
+  if (page === "donnees") return viewData();
+  if (page === "apropos") return viewAbout();
+  if (page === "campagne") {
+    const camp = campaignById(decodeURIComponent(parts[1] || ""));
+    if (!camp) { location.hash = "#/campagnes"; return; }
+    const sub = parts[2] || "evaluation";
+    if (sub === "synthese") return viewSynthesis(camp);
+    if (sub === "infos") return viewCampaignInfo(camp);
+    return viewEvaluation(camp);
+  }
+  return viewCampaigns();
+}
+window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
+
+function noRefNotice() {
+  return `<div class="notice warn"><b>Aucun référentiel installé.</b> Installez le référentiel officiel aDRI avant de créer une campagne.
+    <div class="row" style="margin-top:8px"><a class="btn primary" href="#/referentiel">Installer le référentiel</a></div></div>`;
+}
+
+/* ---- campagnes ---- */
+function viewCampaigns() {
+  const ref = currentRef();
+  const list = W.campaigns.filter(c => !ui.campFilter || c.status === ui.campFilter)
+    .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+  app.innerHTML = `
+  <div class="row" style="margin-bottom:14px"><h2 style="margin:0">Campagnes d'évaluation</h2><span class="spacer"></span>
+    <select class="f" style="width:auto" data-change="campFilter">
+      <option value="">Tous les statuts</option>${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${ui.campFilter === k ? "selected" : ""}>${v}</option>`).join("")}
+    </select>
+    <button class="btn" data-action="import-file">Importer un JSON</button>
+    <button class="btn primary" data-action="new-campaign" ${ref ? "" : "disabled"}>+ Nouvelle campagne</button></div>
+  ${ref ? "" : noRefNotice()}
+  ${list.length ? `<div class="card" style="padding:4px 8px"><table class="t">
+    <tr><th>Campagne</th><th>Statut</th><th>Référentiel</th><th class="num">Complétude</th><th class="num">Score IRN</th><th>Modifiée</th><th></th></tr>
+    ${list.map(c => { const r = refOf(c); const res = r ? computeCampaign(c, r) : null; const lv = level(res?.maturity);
+      return `<tr>
+      <td><a href="#/campagne/${encodeURIComponent(c.id)}/evaluation" style="font-weight:600;color:var(--ink)">${esc(c.name)}</a>
+        <div class="small muted">${esc(c.system?.name || "")}${isAssetScoped(c) ? ` · ${c.assets.length} actif(s)` : ""}</div></td>
+      <td><span class="pill ${c.status === "validated" ? "green" : c.status === "archived" ? "grey" : ""}">${STATUSES[c.status] || c.status}</span></td>
+      <td class="small">${r ? esc(r.version) : `<span class="pill red">absent</span>`}${r && W.currentRef && c.refKey !== W.currentRef ? ` <span class="pill orange" title="Une version plus récente est installée">ancienne</span>` : ""}</td>
+      <td class="num">${res ? `${res.global.answered}/${res.global.total} · ${fmtPct(res.global.completion)}` : "—"}</td>
+      <td class="num"><b>${res ? fmtScore(res.maturity) : "—"}</b> ${res ? `<i class="lvl-${lv.k}" style="display:inline-block;width:9px;height:9px;border-radius:50%"></i>` : ""}</td>
+      <td class="small muted">${fmtDate(c.updatedAt)}</td>
+      <td class="num"><a class="btn sm" href="#/campagne/${encodeURIComponent(c.id)}/synthese">Synthèse</a></td></tr>`; }).join("")}
+  </table></div>` : `<div class="card empty">Aucune campagne${ui.campFilter ? " avec ce statut" : ""}. ${ref ? "Créez-en une ou importez une sauvegarde JSON." : ""}</div>`}
+  <div class="drop no-print" id="dropZone">Déposez ici un fichier <b>.json</b> (sauvegarde Résiliomètre ou export OpenIRN) ou un référentiel <b>.xlsx</b></div>`;
+  bindDrop();
+}
+
+async function newCampaignDialog(existing) {
+  const c = existing || {};
+  const r = await modal(`<h3>${existing ? "Informations de la campagne" : "Nouvelle campagne"}</h3>
+    <label class="f">Nom de la campagne *</label><input class="f" name="name" value="${esc(c.name || "")}">
+    <label class="f">Description</label><textarea class="f" name="description">${esc(c.description || "")}</textarea>
+    <div class="grid2">
+      <div><label class="f">Système d'information évalué</label><input class="f" name="sysName" value="${esc(c.system?.name || "")}"></div>
+      <div><label class="f">Directeur de projet</label><input class="f" name="director" value="${esc([c.projectDirector?.firstName, c.projectDirector?.lastName].filter(Boolean).join(" "))}"></div>
+    </div>
+    <label class="f">Description du SI</label><textarea class="f" name="sysDesc">${esc(c.system?.description || "")}</textarea>
+    ${existing ? "" : `<p class="small muted">Les actifs numériques (notation par actif, pondérée par criticité) se déclarent ensuite dans « Informations ».</p>`}`,
+    [{label: "Annuler", value: false}, {label: existing ? "Enregistrer" : "Créer", value: true, cls: "primary"}]);
+  if (!r.value) return null;
+  const name = r.form.name.trim(); if (!name) { toast("Le nom est obligatoire."); return null; }
+  const [first, ...rest] = r.form.director.trim().split(/\s+/);
+  return {name, description: r.form.description.trim(), system: {name: r.form.sysName.trim(), description: r.form.sysDesc.trim()},
+    projectDirector: {firstName: first || "", lastName: rest.join(" "), email: c.projectDirector?.email || ""}};
+}
+
+/* ---- évaluation ---- */
+function campHeader(camp, tab) {
+  const id = encodeURIComponent(camp.id), ref = refOf(camp);
+  return `<div class="row no-print" style="margin-bottom:12px">
+    <a href="#/campagnes" class="btn sm">← Campagnes</a>
+    <h2 style="margin:0 6px">${esc(camp.name)}</h2>
+    <span class="pill ${camp.status === "validated" ? "green" : camp.status === "archived" ? "grey" : ""}">${STATUSES[camp.status]}</span>
+    ${ref ? `<span class="pill grey">Référentiel ${esc(ref.version)}</span>` : ""}
+    <span class="spacer"></span>
+    <a class="btn ${tab === "evaluation" ? "primary" : ""}" href="#/campagne/${id}/evaluation">Évaluation</a>
+    <a class="btn ${tab === "synthese" ? "primary" : ""}" href="#/campagne/${id}/synthese">Synthèse</a>
+    <a class="btn ${tab === "infos" ? "primary" : ""}" href="#/campagne/${id}/infos">Informations</a>
+  </div>`;
+}
+function viewEvaluation(camp) {
+  const ref = refOf(camp);
+  if (!ref) { app.innerHTML = campHeader(camp, "evaluation") + `<div class="notice err">Le référentiel de cette campagne (${esc(camp.referential?.version || camp.refKey)}) n'est pas installé. Importez-le pour pouvoir noter.</div>`; return; }
+  const asset = isAssetScoped(camp) ? (camp.assets.find(a => a.id === ui.asset) || camp.assets[0]) : null;
+  if (asset) ui.asset = asset.id;
+  if (!ref.pillars.some(p => p.id === ui.pillar)) ui.pillar = ref.pillars[0].id;
+  const ans = asset ? answersForAsset(camp, asset.id) : (camp.answers || {});
+  const res = computeCampaign(camp, ref);
+  const local = asset ? res.assets.find(x => x.asset.id === asset.id) : null;
+  const pillarSum = id => local ? local.pillars[id] : res.pillars[id];
+  const locked = camp.status !== "draft";
+  const crits = ref.criteria.filter(c => c.active && c.pillarId === ui.pillar);
+  const pillar = ref.pillars.find(p => p.id === ui.pillar);
+  app.innerHTML = campHeader(camp, "evaluation") + `
+  ${locked ? `<div class="notice warn">Campagne ${STATUSES[camp.status].toLowerCase()} : la notation est verrouillée. Repassez-la en Brouillon dans « Informations » pour la modifier.</div>` : ""}
+  ${asset ? `<div class="card row" style="padding:10px 14px"><b>Actif évalué :</b>
+     <select class="f" style="width:auto" data-change="asset">${camp.assets.map(a => `<option value="${esc(a.id)}" ${a.id === asset.id ? "selected" : ""}>${esc(a.name || "Actif")} — N${critWeight(a)} ${CRITICALITY[critWeight(a)]}</option>`).join("")}</select>
+     <span class="muted small">Pré-score de l'actif : <b>${fmtScore(local.score)}</b> · ${local.summary.answered}/${local.summary.total} renseignés</span></div>` : ""}
+  <div class="eval">
+    <div class="side card" style="padding:8px">
+      ${ref.pillars.map(p => { const s = pillarSum(p.id);
+        return `<a class="${p.id === ui.pillar ? "on" : ""}" data-action="pillar" data-id="${p.id}"><span><b>${p.id}</b><br><span class="small">${esc(p.label)}</span></span>
+          <span class="sc">${fmtScore(s.score)}<br>${s.answered}/${s.total}</span></a>`; }).join("")}
+      <div class="small muted" style="padding:8px 10px;border-top:1px solid var(--line);margin-top:6px">Global : <b>${fmtScore(asset ? local.score : res.maturity)}</b> · ${fmtPct(asset ? local.summary.completion : res.global.completion)} renseigné</div>
+    </div>
+    <div>
+      <div class="row" style="margin-bottom:8px"><h3 style="margin:0">${pillar.id} — ${esc(pillar.label)}</h3><span class="spacer"></span>
+        <span class="muted">Score du pilier : <b>${fmtScore(pillarSum(pillar.id).score)}</b></span></div>
+      ${crits.map(c => { const a = ans[c.id] || {}; const key = answerKey(camp, asset?.id, c.id); const reco = splitReco(c.recommendations);
+        return `<div class="crit" id="c-${esc(c.id)}">
+          <div class="head"><span class="code">${esc(c.code)}</span><span class="lbl">${esc(c.label)}</span><span class="pill grey">${SCOPE_LABEL[c.scope] || c.scope}</span></div>
+          ${c.description ? `<p class="desc">${esc(c.description)}</p>` : ""}
+          ${reco.length ? `<details class="reco"><summary>Niveaux attendus (recommandations aDRI)</summary><ul>${reco.map(x => `<li>${x.k ? `<b>${esc(x.k)} :</b> ` : ""}${esc(x.t)}</li>`).join("")}</ul></details>` : ""}
+          <div class="rates">${ANSWERS.map(o => `<button class="rate ${a.answer === o.v ? "on" : ""}" data-v="${o.v}" data-action="rate" data-key="${esc(key)}" ${locked ? "disabled" : ""}
+             title="${esc(o.long)}${o.score != null ? " — " + o.score + "/100" : " — exclu du score"}">${o.short}${o.score != null ? `<small>${o.score}</small>` : ""}</button>`).join("")}
+             ${a.answer && !locked ? `<button class="btn sm" data-action="clear" data-key="${esc(key)}" title="Effacer la note">Effacer</button>` : ""}</div>
+          <div class="just"><textarea class="f" placeholder="Justification, preuves, commentaires…" data-input="just" data-key="${esc(key)}" ${locked ? "disabled" : ""}>${esc(a.justification || "")}</textarea></div>
+        </div>`; }).join("")}
+      <div class="row" style="justify-content:space-between">
+        ${(() => { const i = ref.pillars.findIndex(p => p.id === ui.pillar);
+          return `<span>${i > 0 ? `<button class="btn" data-action="pillar" data-id="${ref.pillars[i - 1].id}">← ${ref.pillars[i - 1].id}</button>` : ""}</span>
+                  <span>${i < ref.pillars.length - 1 ? `<button class="btn primary" data-action="pillar" data-id="${ref.pillars[i + 1].id}">${ref.pillars[i + 1].id} →</button>` :
+                  `<a class="btn primary" href="#/campagne/${encodeURIComponent(camp.id)}/synthese">Voir la synthèse →</a>`}</span>`; })()}
+      </div>
+    </div>
+  </div>`;
+}
+function setAnswer(camp, key, patch) {
+  camp.answers = camp.answers || {};
+  const cur = camp.answers[key] || {};
+  const next = {...cur, ...patch};
+  if (!next.answer && !(next.justification || "").trim()) delete camp.answers[key]; else camp.answers[key] = next;
+  camp.updatedAt = nowIso(); save();
+}
+
+/* ---- synthèse ---- */
+function radarSvg(ref, res, size = 330) {
+  const n = ref.pillars.length, cx = size / 2, cy = size / 2, R = size / 2 - 46;
+  const pt = (i, v) => { const ang = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(ang) * R * v / 100, cy + Math.sin(ang) * R * v / 100]; };
+  let g = "";
+  [20, 40, 60, 80, 100].forEach(v => { g += `<polygon points="${ref.pillars.map((_, i) => pt(i, v).join(",")).join(" ")}" fill="none" stroke="#dde1ea"/>`; });
+  ref.pillars.forEach((p, i) => { const [x, y] = pt(i, 100), [lx, ly] = pt(i, 118);
+    g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#dde1ea"/>
+      <text x="${lx}" y="${ly}" font-size="11" text-anchor="middle" dominant-baseline="middle" fill="#3b4253" font-weight="600">${p.id}</text>`; });
+  const vals = ref.pillars.map(p => res.pillars[p.id].score ?? 0);
+  g += `<polygon points="${vals.map((v, i) => pt(i, v).join(",")).join(" ")}" fill="rgba(63,76,138,.22)" stroke="#3f4c8a" stroke-width="2"/>`;
+  vals.forEach((v, i) => { const [x, y] = pt(i, v); g += `<circle cx="${x}" cy="${y}" r="3.5" fill="#3f4c8a"/>`; });
+  [40, 80].forEach(v => { const [x, y] = pt(0, v); g += `<text x="${x + 4}" y="${y}" font-size="9" fill="#8a8f9c">${v}</text>`; });
+  return `<svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size}px;display:block;margin:auto" role="img" aria-label="Radar des scores par pilier">${g}</svg>`;
+}
+function barCell(score) { const lv = level(score);
+  return `<div class="row" style="gap:8px;flex-wrap:nowrap"><div class="bar" style="flex:1"><i class="lvl-${lv.k}" style="width:${score ?? 0}%"></i></div><b style="width:62px;text-align:right">${fmtScore(score)}</b></div>`; }
+function viewSynthesis(camp) {
+  const ref = refOf(camp);
+  if (!ref) { app.innerHTML = campHeader(camp, "synthese") + `<div class="notice err">Référentiel de la campagne non installé.</div>`; return; }
+  const res = computeCampaign(camp, ref), g = res.global, lv = level(res.maturity);
+  const weakest = ref.pillars.map(p => ({p, s: res.pillars[p.id].score})).filter(x => x.s != null).sort((a, b) => a.s - b.s);
+  app.innerHTML = campHeader(camp, "synthese") + `
+  <div class="print-only"><h2>Synthèse IRN — ${esc(camp.name)}</h2>
+    <p class="muted">${esc(camp.system?.name || "")} · Référentiel aDRI IRN ${esc(ref.version)} (${ADRI_LICENSE}) · Édité le ${new Date().toLocaleDateString("fr-FR")} avec Résiliomètre ${APP_VERSION}</p></div>
+  <div class="row no-print" style="margin-bottom:12px"><span class="spacer"></span>
+    <button class="btn" data-action="export-camp">Exporter JSON</button>
+    <button class="btn" data-action="export-openirn">Export format OpenIRN</button>
+    <button class="btn primary" data-action="print">Imprimer / PDF</button></div>
+  <div class="kpis">
+    <div class="kpi"><b>${fmtScore(res.maturity)}</b><span>Score IRN${isAssetScoped(camp) ? " (maturité pondérée des actifs)" : ""}</span></div>
+    <div class="kpi"><b style="color:inherit"><i class="lvl-${lv.k}" style="display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:1px"></i> ${lv.label.replace("Risque ", "")}</b><span>Niveau de risque</span></div>
+    <div class="kpi"><b>${fmtPct(g.completion)}</b><span>Complétude · ${g.answered}/${g.total} renseignés</span></div>
+    <div class="kpi"><b>${g.scored}</b><span>Critères notés · ${g.NC} N.C. exclu(s)</span></div>
+  </div>
+  <div class="card"><b>Lecture rapide.</b> ${res.maturity == null ? "Aucun critère noté pour l'instant." :
+    `Score IRN de <b>${fmtScore(res.maturity)}</b> : ${lv.label.toLowerCase()}. ${weakest.length ? `Piliers les plus faibles : ${weakest.slice(0, 2).map(x => `<b>${x.p.id}</b> ${esc(x.p.label)} (${fmtScore(x.s)})`).join(", ")}. ` : ""}${weakest.length ? `Point fort : <b>${weakest[weakest.length - 1].p.id}</b> (${fmtScore(weakest[weakest.length - 1].s)}).` : ""}
+     ${g.notAnswered ? ` <span class="pill orange">${g.notAnswered} critère(s) non renseigné(s)</span>` : ""}`}</div>
+  <div class="synth">
+    <div class="card"><h3 style="margin-top:0">Radar IRN</h3>${radarSvg(ref, res)}
+      <div class="legend" style="justify-content:center;margin-top:8px"><span><i class="lvl-faible"></i>80–100 faible</span><span><i class="lvl-modere"></i>60–79 modéré</span><span><i class="lvl-haut"></i>40–59 haut</span><span><i class="lvl-critique"></i>0–39 critique</span></div></div>
+    <div class="card"><h3 style="margin-top:0">Score par pilier</h3>
+      <table class="t"><tr><th>Pilier</th><th style="width:42%">Score</th><th class="num">NR</th><th class="num">Int.</th><th class="num">Moyen</th><th class="num">Rés.</th><th class="num">N.C.</th><th class="num">Rens.</th></tr>
+      ${ref.pillars.map(p => { const s = res.pillars[p.id];
+        return `<tr><td><b>${p.id}</b><div class="small muted">${esc(p.label)}</div></td><td>${barCell(s.score)}</td>
+          <td class="num">${s.NR}</td><td class="num">${s.INTENTION}</td><td class="num">${s.MOYEN}</td><td class="num">${s.RESULTAT}</td><td class="num">${s.NC}</td><td class="num">${s.answered}/${s.total}</td></tr>`; }).join("")}
+      <tr><td><b>Global</b></td><td>${barCell(g.score)}</td><td class="num">${g.NR}</td><td class="num">${g.INTENTION}</td><td class="num">${g.MOYEN}</td><td class="num">${g.RESULTAT}</td><td class="num">${g.NC}</td><td class="num">${g.answered}/${g.total}</td></tr></table>
+    </div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Répartition par portée</h3>
+    <table class="t"><tr><th>Portée</th><th style="width:45%">Score</th><th class="num">Critères</th><th class="num">Renseignés</th></tr>
+    ${Object.entries(res.scopes).map(([k, s]) => `<tr><td>${SCOPE_LABEL[k] || k}</td><td>${barCell(s.score)}</td><td class="num">${s.total}</td><td class="num">${s.answered} (${fmtPct(s.completion)})</td></tr>`).join("")}</table></div>
+  ${isAssetScoped(camp) ? `<div class="card"><h3 style="margin-top:0">Maturité par actif</h3>
+    <table class="t"><tr><th>Actif</th><th>Criticité D</th><th style="width:40%">Pré-score E</th><th class="num">Piliers notés</th><th class="num">Complétude</th></tr>
+    ${res.assets.map(x => `<tr><td><b>${esc(x.asset.name || "Actif")}</b><div class="small muted">${esc(x.asset.assetType || "")}</div></td><td>N${x.weight} — ${CRITICALITY[x.weight]}</td>
+      <td>${barCell(x.score)}</td><td class="num">${x.scoredPillars}/${ref.pillars.length}</td><td class="num">${fmtPct(x.summary.completion)}</td></tr>`).join("")}</table>
+    <p class="small muted">Score SI = EXP(SOMME(D × LN(E)) ÷ SOMME(D)) — somme des criticités prises en compte : ${res.weightTotal}.</p></div>` : ""}
+  <div class="card"><h3 style="margin-top:0">Détail des réponses</h3>
+    ${detailTable(camp, ref)}</div>
+  <div class="card small muted"><b>Méthode de calcul.</b> Barème : NR = 10, Intention = 25, Moyen = 50, Résultat = 95 ; N.C. est exclu du score mais compte dans la complétude.
+    ${isAssetScoped(camp) ? "Chaque actif reçoit un pré-score E, moyenne géométrique de ses scores de piliers ; la note du SI est la moyenne géométrique des E pondérée par la criticité D (1 à 4) de chaque actif. Les scores par pilier et par portée sont des moyennes simples toutes réponses confondues."
+      : "Sans actif déclaré, chaque score (global, pilier, portée) est la moyenne des valeurs des critères notés. La moyenne géométrique pondérée ne s'applique que lorsque des actifs sont déclarés."}
+    Calcul identique à OpenIRN v1.6.0. Référentiel : aDRI IRN ${esc(ref.version)}, ${ADRI_LICENSE}, ${ADRI_SOURCE_URL}.</div>`;
+}
+function detailTable(camp, ref) {
+  const rows = [];
+  const targets = isAssetScoped(camp) ? camp.assets.map(a => ({a, ans: answersForAsset(camp, a.id)})) : [{a: null, ans: camp.answers || {}}];
+  targets.forEach(({a, ans}) => ref.criteria.filter(c => c.active).forEach(c => {
+    const x = ans[c.id] || {}; const o = ANSWER_BY_V[x.answer];
+    rows.push(`<tr>${a ? `<td class="small">${esc(a.name)}</td>` : ""}<td><b>${esc(c.code)}</b></td><td>${esc(c.label)}</td>
+      <td>${o ? `<span class="rate on" data-v="${o.v}" style="padding:1px 8px;font-size:12px;cursor:default">${o.short}</span>` : `<span class="muted">—</span>`}</td>
+      <td class="small">${esc(x.justification || "")}</td></tr>`);
+  }));
+  return `<table class="t"><tr>${isAssetScoped(camp) ? "<th>Actif</th>" : ""}<th>Code</th><th>Critère</th><th>Réponse</th><th>Justification</th></tr>${rows.join("")}</table>`;
+}
+
+/* ---- informations / actifs ---- */
+function viewCampaignInfo(camp) {
+  const ref = refOf(camp);
+  const others = Object.entries(W.referentials).filter(([k]) => k !== camp.refKey);
+  app.innerHTML = campHeader(camp, "infos") + `
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Campagne</h3>
+      <table class="t"><tr><td class="muted">Description</td><td>${esc(camp.description) || "—"}</td></tr>
+      <tr><td class="muted">SI évalué</td><td>${esc(camp.system?.name) || "—"}<div class="small muted">${esc(camp.system?.description || "")}</div></td></tr>
+      <tr><td class="muted">Directeur de projet</td><td>${esc([camp.projectDirector?.firstName, camp.projectDirector?.lastName].filter(Boolean).join(" ")) || "—"}</td></tr>
+      <tr><td class="muted">Créée</td><td>${fmtDate(camp.createdAt)}</td></tr><tr><td class="muted">Modifiée</td><td>${fmtDate(camp.updatedAt)}</td></tr>
+      <tr><td class="muted">Identifiant</td><td class="small">${esc(camp.id)}</td></tr></table>
+      <div class="row" style="margin-top:10px"><button class="btn" data-action="edit-camp">Modifier</button><button class="btn" data-action="dup-camp">Dupliquer</button>
+        <span class="spacer"></span><button class="btn danger" data-action="del-camp">Supprimer</button></div></div>
+    <div class="card"><h3 style="margin-top:0">Statut et référentiel</h3>
+      <label class="f">Statut</label>
+      <select class="f" data-change="status">${Object.entries(STATUSES).map(([k, v]) => `<option value="${k}" ${camp.status === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <p class="small muted">« Validé » et « Archivé » verrouillent la notation.</p>
+      <label class="f">Référentiel utilisé</label>
+      <div>${ref ? `aDRI IRN <b>${esc(ref.version)}</b> <span class="small muted">· empreinte ${esc((ref.source?.checksumSha256 || "").slice(0, 16))}…</span>` : `<span class="pill red">non installé</span>`}</div>
+      ${others.length ? `<label class="f">Migrer vers un autre référentiel installé (les réponses sont conservées par identifiant de critère)</label>
+        <div class="row"><select class="f" style="flex:1" name="migrate">${others.map(([k, r]) => `<option value="${esc(k)}">${esc(r.version)} — importé le ${fmtDate(r.importedAt)}</option>`).join("")}</select>
+        <button class="btn" data-action="migrate">Migrer</button></div>` : ""}
+    </div>
+  </div>
+  <div class="card"><div class="row"><h3 style="margin:0">Actifs numériques</h3><span class="spacer"></span><button class="btn primary" data-action="add-asset" ${camp.status !== "draft" ? "disabled" : ""}>+ Ajouter un actif</button></div>
+    <p class="small muted">Sans actif, la campagne est notée globalement (moyenne des critères). Avec des actifs, chaque actif est noté sur l'ensemble des critères
+    et la note du SI devient la moyenne géométrique des actifs, pondérée par leur criticité. ${!isAssetScoped(camp) && Object.keys(camp.answers || {}).length ? "<b>Attention :</b> ajouter un premier actif fait passer la campagne en notation par actif ; les notes globales déjà saisies seront recopiées sur ce premier actif." : ""}</p>
+    ${isAssetScoped(camp) ? `<table class="t"><tr><th>Nom</th><th>Type</th><th>Criticité</th><th>Description</th><th></th></tr>
+      ${camp.assets.map(a => `<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.assetType || "")}</td><td>N${critWeight(a)} — ${CRITICALITY[critWeight(a)]}</td><td class="small">${esc(a.description || "")}</td>
+        <td class="num"><button class="btn sm" data-action="edit-asset" data-id="${esc(a.id)}" ${camp.status !== "draft" ? "disabled" : ""}>Modifier</button>
+        <button class="btn sm danger" data-action="del-asset" data-id="${esc(a.id)}" ${camp.status !== "draft" ? "disabled" : ""}>Retirer</button></td></tr>`).join("")}</table>` : `<div class="empty" style="padding:16px">Aucun actif déclaré.</div>`}
+  </div>`;
+}
+async function assetDialog(a = {}) {
+  const r = await modal(`<h3>${a.id ? "Modifier l'actif" : "Nouvel actif numérique"}</h3>
+    <label class="f">Nom *</label><input class="f" name="name" value="${esc(a.name || "")}">
+    <div class="grid2"><div><label class="f">Type</label><input class="f" name="assetType" value="${esc(a.assetType || "")}" placeholder="Application, serveur, service cloud…"></div>
+    <div><label class="f">Criticité (D)</label><select class="f" name="criticality">${[1, 2, 3, 4].map(n => `<option value="${n}" ${critWeight(a) === n ? "selected" : ""}>N${n} — ${CRITICALITY[n]}</option>`).join("")}</select></div></div>
+    <label class="f">Description</label><textarea class="f" name="description">${esc(a.description || "")}</textarea>`,
+    [{label: "Annuler", value: false}, {label: "Enregistrer", value: true, cls: "primary"}]);
+  if (!r.value) return null;
+  if (!r.form.name.trim()) { toast("Le nom de l'actif est obligatoire."); return null; }
+  return {name: r.form.name.trim(), assetType: r.form.assetType.trim(), criticality: r.form.criticality, description: r.form.description.trim()};
+}
+
+/* ---- référentiel ---- */
+let remoteInfo = null;
+function viewReferential() {
+  const ref = currentRef();
+  const q = ui.refSearch.toLowerCase();
+  const crits = ref ? ref.criteria.filter(c => (!ui.refScope || c.scope === ui.refScope) &&
+    (!q || [c.code, c.label, c.description, c.recommendations].join(" ").toLowerCase().includes(q))) : [];
+  const scopeCounts = ref ? SCOPES.map(s => [s, ref.criteria.filter(c => c.scope === s.v).length]).filter(([, n]) => n) : [];
+  app.innerHTML = `<h2>Référentiel aDRI IRN</h2>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Référentiel actif</h3>
+      ${ref ? `<table class="t"><tr><td class="muted">Version</td><td><b>${esc(ref.version)}</b></td></tr>
+        <tr><td class="muted">Contenu</td><td>${ref.pillars.length} piliers, ${ref.criteria.length} critères</td></tr>
+        <tr><td class="muted">Importé le</td><td>${fmtDate(ref.importedAt)} <span class="small muted">(${ref.source?.type === "gitlab" ? "GitLab aDRI" : "fichier local"})</span></td></tr>
+        <tr><td class="muted">Fichier source</td><td class="small">${esc(ref.source?.filePath || "—")}</td></tr>
+        ${ref.source?.commitSha ? `<tr><td class="muted">Commit</td><td class="small">${esc(ref.source.commitSha.slice(0, 12))}</td></tr>` : ""}
+        <tr><td class="muted">SHA-256</td><td class="small" style="word-break:break-all">${esc(ref.source?.checksumSha256 || "—")}</td></tr>
+        <tr><td class="muted">Licence</td><td>${ADRI_LICENSE}</td></tr>
+        <tr><td class="muted">Contrôle</td><td>${ref.validation?.ok ? `<span class="pill green">valide</span>` : `<span class="pill red">erreurs</span>`}
+          ${ref.validation?.warnings?.length ? ` <span class="pill orange">${ref.validation.warnings.length} avertissement(s)</span>` : ""}</td></tr></table>`
+      : `<p class="muted">Aucun référentiel installé.</p>`}
+    </div>
+    <div class="card"><h3 style="margin-top:0">Mettre à jour</h3>
+      <p class="small muted">Source officielle : dépôt public de l'aDRI sur GitLab. La page interroge directement GitLab ; rien d'autre n'est envoyé.</p>
+      <div class="row"><button class="btn" data-action="check-remote">Vérifier la dernière version</button>
+        <button class="btn primary" data-action="update-remote" ${remoteInfo ? "" : "disabled"}>Mettre à jour</button></div>
+      <div id="remoteState" class="small" style="margin-top:8px">${remoteInfo ? remoteLine() : ""}</div>
+      <h3>Import manuel</h3>
+      <div class="drop" id="dropZone">Déposez le fichier <b>Référentiel_IRN_vX.Y.xlsx</b> ici, ou
+        <button class="btn sm" data-action="import-xlsx">choisir un fichier</button>
+        <div class="small" style="margin-top:4px">(un référentiel JSON exporté par OpenIRN est aussi accepté)</div></div>
+    </div>
+  </div>
+  ${W.history.length ? `<div class="card"><h3 style="margin-top:0">Historique des versions installées</h3><table class="t">
+    <tr><th>Date</th><th>Version</th><th>Origine</th><th>Empreinte</th><th>Campagnes</th><th></th></tr>
+    ${W.history.map(h => { const used = W.campaigns.filter(c => c.refKey === h.key).length; const present = !!W.referentials[h.key];
+      return `<tr><td>${fmtDate(h.at)}</td><td><b>${esc(h.version)}</b> ${h.key === W.currentRef ? `<span class="pill green">actif</span>` : ""}</td><td>${esc(h.origin)}</td>
+      <td class="small">${esc((h.checksum || "").slice(0, 16))}…</td><td>${used}</td>
+      <td class="num">${present && h.key !== W.currentRef ? `<button class="btn sm" data-action="use-ref" data-key="${esc(h.key)}">Activer</button>` : ""}
+      ${present && !used && h.key !== W.currentRef ? `<button class="btn sm danger" data-action="del-ref" data-key="${esc(h.key)}">Supprimer</button>` : ""}${present ? "" : `<span class="muted small">supprimé</span>`}</td></tr>`; }).join("")}</table></div>` : ""}
+  ${ref ? `<div class="card"><div class="row"><h3 style="margin:0">Consulter les critères</h3><span class="spacer"></span>
+      <input class="f" style="width:260px" placeholder="Rechercher…" value="${esc(ui.refSearch)}" data-input="refSearch">
+      <select class="f" style="width:auto" data-change="refScope"><option value="">Toutes portées (${ref.criteria.length})</option>
+        ${scopeCounts.map(([s, n]) => `<option value="${s.v}" ${ui.refScope === s.v ? "selected" : ""}>${s.label} (${n})</option>`).join("")}</select></div>
+    <div id="refList">${refListHtml(ref, crits)}</div></div>` : ""}`;
+  bindDrop();
+}
+function refListHtml(ref, crits) {
+  return ref.pillars.map(p => { const cs = crits.filter(c => c.pillarId === p.id); if (!cs.length) return "";
+    return `<h3>${p.id} — ${esc(p.label)} <span class="muted small">(${cs.length})</span></h3>` + cs.map(c => `<div class="crit">
+      <div class="head"><span class="code">${esc(c.code)}</span><span class="lbl">${esc(c.label)}</span><span class="pill grey">${SCOPE_LABEL[c.scope]}</span></div>
+      ${c.description ? `<p class="desc">${esc(c.description)}</p>` : ""}
+      ${c.recommendations ? `<details class="reco"><summary>Recommandations</summary><ul>${splitReco(c.recommendations).map(x => `<li>${x.k ? `<b>${esc(x.k)} :</b> ` : ""}${esc(x.t)}</li>`).join("")}</ul></details>` : ""}
+      ${c.regulatoryReferences ? `<p class="small muted">Références : ${esc(c.regulatoryReferences)}</p>` : ""}</div>`).join(""); }).join("") || `<div class="empty">Aucun critère ne correspond.</div>`;
+}
+function remoteLine() {
+  const cur = currentRef(); const r = remoteInfo;
+  const cmp = cur ? cmpVersions(r.version, cur.version) : 1;
+  return `Dernière version publiée : <b>${esc(r.version)}</b> (${esc(r.fileName)})${r.commitDate ? `, ${fmtDate(r.commitDate)}` : ""}.
+    ${!cur ? "Aucun référentiel installé." : cmp > 0 ? `<span class="pill orange">plus récente que ${esc(cur.version)}</span>` :
+      (r.blobId && cur.source?.blobId === r.blobId) ? `<span class="pill green">à jour</span>` : `<span class="pill green">même version</span> <span class="muted">(une réinstallation détecte une éventuelle correction du fichier)</span>`}`;
+}
+async function importReferentialBuffer(buf, meta, origin) {
+  const ref = await parseAdriWorkbook(buf, meta);
+  return confirmInstall(ref, origin);
+}
+async function confirmInstall(ref, origin) {
+  const v = ref.validation;
+  const already = W.referentials[refKey(ref)];
+  const ok = await confirmBox(`<h3>Installer le référentiel ${esc(ref.version)} ?</h3>
+    <p>${ref.pillars.length} piliers, ${ref.criteria.length} critères (${SCOPES.map(s => [s.label, ref.criteria.filter(c => c.scope === s.v).length]).filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(", ")}).</p>
+    ${already ? `<div class="notice">Ce fichier exact est déjà installé (même empreinte).</div>` : ""}
+    ${v.errors.length ? `<div class="notice err"><b>Erreurs :</b><ul>${v.errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>` : ""}
+    ${v.warnings.length ? `<details><summary class="small">${v.warnings.length} avertissement(s)</summary><ul class="small">${v.warnings.map(e => `<li>${esc(e)}</li>`).join("")}</ul></details>` : ""}
+    <p class="small muted">Les campagnes existantes gardent la version avec laquelle elles ont été notées.</p>`, v.ok ? "Installer" : "Installer malgré tout");
+  if (!ok) return false;
+  installReferential(ref, origin); toast(`Référentiel ${ref.version} installé.`); route(); return true;
+}
+
+/* ---- sauvegarde / import ---- */
+function nativeExport(campaigns) {
+  const keys = [...new Set(campaigns.map(c => c.refKey))];
+  const full = campaigns === W.campaigns;
+  if (full && W.currentRef && !keys.includes(W.currentRef)) keys.push(W.currentRef);
+  return {type: "resiliometre.export", schemaVersion: 1, application: "Résiliomètre", appVersion: APP_VERSION, exportedAt: nowIso(),
+    scope: full ? "workspace" : "campaign", currentRef: full ? W.currentRef : undefined, history: full ? W.history : undefined,
+    referentials: keys.filter(k => W.referentials[k]).map(k => ({key: k, ...W.referentials[k]})),
+    campaigns: JSON.parse(JSON.stringify(campaigns))};
+}
+function openIrnExport(camp) { // compatible avec l'export JSON d'OpenIRN (schemaVersion 7)
+  const ref = refOf(camp), res = computeCampaign(camp, ref);
+  const sj = (s, mat) => { const eff = mat ?? s.score; return {totalCriteria: s.total, answeredCriteria: s.answered, notConcernedCriteria: s.NC,
+    nonResilientCriteria: s.NR, intentionCriteria: s.INTENTION, mediumCriteria: s.MOYEN, resultCriteria: s.RESULTAT, notAnsweredCriteria: s.notAnswered,
+    scoredCriteria: s.scored, scorePointsTotal: s.points, completionRate: round4(s.completion), openIrnScore: round4(eff), openIrnRnrScore: round4(eff),
+    officialScore: round4(eff), ...(mat != null ? {assetMaturityWeightedScore: round4(mat)} : {})}; };
+  const active = ref.criteria.filter(c => c.active);
+  const ansJson = (c, x, a) => { const o = ANSWER_BY_V[x?.answer]; const j = (x?.justification || "").trim();
+    return {...(a ? {assetId: a.id, assetName: a.name, assetCriticality: critWeight(a)} : {}), criterionId: c.id, criterionCode: c.code, sourceCode: c.sourceCode,
+      pillarId: c.pillarId, scope: c.scope, scopeLabel: SCOPE_LABEL[c.scope], answer: o ? o.v : "NON_RENSEIGNE", answerLabel: o ? o.long : "Non renseigné",
+      isAnswered: !!o, isScoredInScore: !!(o && o.score != null), ...(o && o.score != null ? {answerScore: o.score} : {}), justification: j, hasJustification: !!j}; };
+  const [first, ...rest] = [camp.projectDirector?.firstName || "", camp.projectDirector?.lastName || ""];
+  return {schemaVersion: 7, type: "openirn.localAssessmentExport", application: "Résiliomètre", exportedAt: nowIso(),
+    campaign: {id: camp.id, name: camp.name, description: camp.description || "", system: {name: camp.system?.name || "", description: camp.system?.description || ""},
+      projectDirector: {firstName: first, lastName: rest.join(" "), email: camp.projectDirector?.email || ""}, status: camp.status, statusLabel: STATUSES[camp.status],
+      createdAt: camp.createdAt, updatedAt: camp.updatedAt, statusUpdatedAt: camp.statusUpdatedAt || camp.updatedAt},
+    referential: {id: ref.id, version: ref.version, license: ADRI_LICENSE, sourceUrl: ADRI_SOURCE_URL, sourceFilePath: ref.source?.filePath || "",
+      sourceCommitSha: ref.source?.commitSha || "", sourceBlobId: ref.source?.blobId || "", checksumSha256: ref.source?.checksumSha256 || ""},
+    scoring: {method: isAssetScoped(camp) ? "Maturité IRN : moyenne géométrique pondérée des actifs du SI" : "Moyenne des critères notés",
+      global: sj(res.global, isAssetScoped(camp) ? res.maturity : null),
+      ...(isAssetScoped(camp) ? {maturity: {formula: "EXP(SUM(D*LN(E))/SUM(D))", score: round4(res.maturity), scoredAssetCount: res.assets.filter(x => x.score != null).length,
+        totalAssetCount: res.assets.length, criticalityWeightTotal: res.weightTotal, assetScores: res.assets.map(x => ({assetId: x.asset.id, assetName: x.asset.name,
+        criticality: x.weight, score: round4(x.score), scoredPillarCount: x.scoredPillars, totalPillarCount: ref.pillars.length, completionRate: round4(x.summary.completion)}))}} : {}),
+      byPillar: ref.pillars.map(p => ({pillarId: p.id, pillarCode: p.code, pillarLabel: p.label, ...sj(res.pillars[p.id])})),
+      byScope: Object.entries(res.scopes).map(([k, s]) => ({scope: k, scopeLabel: SCOPE_LABEL[k], ...sj(s)}))},
+    collaboration: {mode: "local_users_and_assignments", users: [], assignments: []},
+    activityLog: {included: false, eventCount: 0, events: []},
+    answers: isAssetScoped(camp) ? camp.assets.flatMap(a => { const ans = answersForAsset(camp, a.id); return active.map(c => ansJson(c, ans[c.id], a)); })
+      : active.map(c => ansJson(c, (camp.answers || {})[c.id], null))};
+}
+async function resolveConflict(camp) {
+  const ex = campaignById(camp.id); if (!ex) return "new";
+  const r = await modal(`<h3>Campagne déjà présente</h3><p>« <b>${esc(camp.name)}</b> » existe déjà ici (modifiée le ${fmtDate(ex.updatedAt)} ; fichier : ${fmtDate(camp.updatedAt)}).</p>`,
+    [{label: "Ignorer", value: "skip"}, {label: "Dupliquer", value: "dup"}, {label: "Remplacer", value: "replace", cls: "primary"}]);
+  return r.value || "skip";
+}
+function storeCampaign(camp, mode) {
+  if (mode === "skip") return false;
+  if (mode === "replace") { W.campaigns = W.campaigns.filter(c => c.id !== camp.id); }
+  if (mode === "dup") { camp = {...camp, id: uid(), name: camp.name + " (copie importée)"}; }
+  W.campaigns.push(camp); return camp;
+}
+async function importJsonText(text, fileName) {
+  let d; try { d = JSON.parse(text); } catch (e) { throw new Error("Fichier JSON illisible."); }
+  if (d && (d.type === "resiliometre.export" || d.type === "openirn-lite.export")) {
+    let refsAdded = 0, n = 0;
+    for (const r of d.referentials || []) { const {key, ...ref} = r; const k = key || refKey(ref);
+      if (!W.referentials[k]) { W.referentials[k] = ref; refsAdded++; W.history.unshift({at: nowIso(), key: k, version: ref.version, origin: "import JSON", checksum: ref.source?.checksumSha256 || ""}); } }
+    if (!W.currentRef || (d.currentRef && W.referentials[d.currentRef] && cmpVersions(W.referentials[d.currentRef].version, currentRef().version) > 0)) W.currentRef = d.currentRef && W.referentials[d.currentRef] ? d.currentRef : Object.keys(W.referentials)[0] || null;
+    for (const c of d.campaigns || []) { if (!c.id || !c.refKey) continue; if (storeCampaign(c, await resolveConflict(c))) n++; }
+    save(true); toast(`${n} campagne(s) importée(s)${refsAdded ? `, ${refsAdded} référentiel(s) ajouté(s)` : ""}.`); route(); return;
+  }
+  if (d && d.type === "openirn.localAssessmentExport") return importOpenIrn(d);
+  if (d && Array.isArray(d.pillars) && Array.isArray(d.criteria)) {
+    const ref = finalizeReferential({id: d.id || `adri-irn-${d.version || "unknown"}`, version: d.version || versionFromName(fileName), importedAt: nowIso(),
+      source: {...(d.source || {}), type: "json", checksumSha256: d.source?.checksumSha256 || await sha256Hex(new TextEncoder().encode(text))},
+      pillars: d.pillars, criteria: d.criteria, importWarnings: []});
+    await confirmInstall(ref, "import JSON"); return;
+  }
+  throw new Error("Format JSON non reconnu (ni sauvegarde Résiliomètre, ni export OpenIRN, ni référentiel).");
+}
+async function importOpenIrn(d) {
+  const want = d.referential || {};
+  let key = Object.keys(W.referentials).find(k => W.referentials[k].source?.checksumSha256 && W.referentials[k].source.checksumSha256 === want.checksumSha256)
+    || Object.keys(W.referentials).find(k => W.referentials[k].id === want.id);
+  let note = "";
+  if (!key && W.currentRef) { key = W.currentRef; note = `Le référentiel de l'export (${want.version || "?"}) n'est pas installé : la campagne est rattachée à la version active ${currentRef().version}.`; }
+  if (!key) throw new Error("Installez d'abord le référentiel aDRI (onglet Référentiel), puis réimportez cet export OpenIRN.");
+  const ref = W.referentials[key], known = new Set(ref.criteria.map(c => c.id));
+  const src = d.campaign || {};
+  const camp = {id: src.id || uid(), name: src.name || "Campagne importée d'OpenIRN", description: src.description || "", system: src.system || {name: "", description: ""},
+    projectDirector: src.projectDirector || {}, status: STATUSES[src.status] ? src.status : "draft", createdAt: src.createdAt || nowIso(), updatedAt: src.updatedAt || nowIso(),
+    refKey: key, referential: {id: ref.id, version: ref.version}, assets: [], answers: {}, importedFrom: "OpenIRN"};
+  let unknown = 0;
+  const assetMap = new Map();
+  for (const a of d.answers || []) {
+    if (!known.has(a.criterionId)) { unknown++; continue; }
+    if (a.assetId && !assetMap.has(a.assetId)) assetMap.set(a.assetId, {id: a.assetId, name: a.assetName || "Actif", assetType: "", criticality: String(a.assetCriticality || 1), description: ""});
+  }
+  camp.assets = [...assetMap.values()];
+  for (const a of d.answers || []) {
+    if (!known.has(a.criterionId)) continue;
+    const v = ANSWER_BY_V[a.answer] ? a.answer : null; const j = (a.justification || "").trim();
+    if (!v && !j) continue;
+    camp.answers[a.assetId ? `asset:${a.assetId}:criterion:${a.criterionId}` : a.criterionId] = {...(v ? {answer: v} : {}), ...(j ? {justification: j} : {})};
+  }
+  const stored = storeCampaign(camp, await resolveConflict(camp)); if (!stored) return;
+  save(true);
+  const res = computeCampaign(stored, ref);
+  const expected = d.scoring?.global?.openIrnScore;
+  const check = expected != null && res.maturity != null ? (Math.abs(expected - res.maturity) < 0.01 ? `Score recalculé identique à celui d'OpenIRN (${fmtScore(res.maturity)}).` : `⚠ Score recalculé ${fmtScore(res.maturity)} ≠ OpenIRN ${fmtScore(expected)}.`) : "";
+  await modal(`<h3>Export OpenIRN importé</h3><p>« <b>${esc(stored.name)}</b> » : ${Object.keys(camp.answers).length} réponse(s)${camp.assets.length ? `, ${camp.assets.length} actif(s)` : ""}.</p>
+    ${check ? `<p>${check}</p>` : ""}${note ? `<div class="notice warn">${esc(note)}</div>` : ""}${unknown ? `<div class="notice warn">${unknown} réponse(s) sur des critères absents du référentiel ont été ignorées.</div>` : ""}
+    <p class="small muted">L'historique, les utilisateurs et les affectations d'OpenIRN ne sont pas repris.</p>`, [{label: "OK", value: true, cls: "primary"}]);
+  route();
+}
+async function importFile(file) {
+  if (!file) return;
+  try {
+    if (/\.xlsx$/i.test(file.name)) await importReferentialBuffer(await file.arrayBuffer(), {fileName: file.name, type: "file"}, "fichier " + file.name);
+    else await importJsonText(await file.text(), file.name);
+  } catch (e) { console.error(e); await modal(`<h3>Import impossible</h3><div class="notice err">${esc(e.message)}</div>`, [{label: "OK", value: true, cls: "primary"}]); }
+}
+function bindDrop() {
+  const z = $("#dropZone"); if (!z) return;
+  z.addEventListener("dragover", e => { e.preventDefault(); z.classList.add("over"); });
+  z.addEventListener("dragleave", () => z.classList.remove("over"));
+  z.addEventListener("drop", e => { e.preventDefault(); z.classList.remove("over"); importFile(e.dataTransfer.files[0]); });
+}
+
+function viewData() {
+  const size = new Blob([JSON.stringify(W)]).size;
+  app.innerHTML = `<h2>Sauvegarde et partage</h2>
+  <div class="notice">Les données sont stockées <b>uniquement dans ce navigateur</b>, pour ce fichier. Vider les données du navigateur ou changer de navigateur les fait disparaître :
+    exportez régulièrement une sauvegarde JSON.</div>
+  <div class="grid2">
+    <div class="card"><h3 style="margin-top:0">Exporter</h3>
+      <p>Espace complet : ${W.campaigns.length} campagne(s), ${Object.keys(W.referentials).length} référentiel(s) · ${(size / 1024).toFixed(0)} Ko.</p>
+      <button class="btn primary" data-action="export-all">Exporter tout l'espace (JSON)</button>
+      <p class="small muted" style="margin-top:10px">Pour une seule campagne : bouton « Exporter JSON » de sa synthèse. Le fichier embarque le référentiel utilisé, il se recharge donc partout.</p></div>
+    <div class="card"><h3 style="margin-top:0">Importer</h3>
+      <div class="drop" id="dropZone">Déposez un fichier <b>.json</b> ici ou <button class="btn sm" data-action="import-file">choisir un fichier</button>
+      <div class="small" style="margin-top:6px">Accepte : sauvegarde Résiliomètre (campagne ou espace), export JSON d'OpenIRN, référentiel (.json ou .xlsx).</div></div>
+      <p class="small muted">Si une campagne existe déjà, vous choisissez : remplacer, dupliquer ou ignorer.</p></div>
+  </div>
+  <div class="card"><h3 style="margin-top:0">Zone sensible</h3><p class="small muted">Efface toutes les campagnes et référentiels de ce navigateur. Exportez d'abord si besoin.</p>
+    <button class="btn danger" data-action="wipe">Tout effacer…</button></div>`;
+  bindDrop();
+}
+function viewAbout() {
+  app.innerHTML = `<h2>À propos</h2><div class="card">
+  <p><b>Résiliomètre ${APP_VERSION}</b> — outil autonome d'évaluation de la résilience numérique selon le référentiel IRN de l'aDRI, en un seul fichier HTML, sans serveur, sans compte et sans télémétrie.</p>
+  <p class="notice warn">Outil <b>indépendant</b> : il n'est ni édité ni approuvé par l'aDRI (Association for Digital Resilience Initiative) ni par le projet OpenIRN, et ne remplace pas une évaluation agréée.</p>
+  <p>Seul échange réseau : la vérification / mise à jour du référentiel sur le GitLab public de l'aDRI, à votre demande.</p>
+  <p><b>Méthode de calcul</b> reprise d'OpenIRN v1.6.0 (Michel Dubois / Archoad, GPL-3.0-or-later). Barème NR 10, Intention 25, Moyen 50, Résultat 95, N.C. exclu du score.
+  Sans actif : moyenne des critères notés. Avec actifs : moyenne géométrique des piliers par actif, puis moyenne géométrique pondérée par la criticité.</p>
+  <p><b>Référentiel</b> : aDRI IRN, ${ADRI_LICENSE} — <span class="small">${ADRI_SOURCE_URL}</span>. Il n'est pas inclus dans ce fichier : il est téléchargé ou importé tel quel.
+  Outil indépendant, ne délivre aucune certification.</p>
+  <p><b>Code source</b> : <a href="https://github.com/koua29/resiliometre" target="_blank" rel="noopener">github.com/koua29/resiliometre</a> — licence GPL-3.0-or-later.</p></div>`;
+}
+
+/* ------------------------------ événements ------------------------------ */
+document.addEventListener("click", async e => {
+  const el = e.target.closest("[data-action]"); if (!el || el.disabled) return;
+  const act = el.dataset.action, parts = location.hash.split("/"), camp = parts[1] === "campagne" ? campaignById(decodeURIComponent(parts[2] || "")) : null;
+  try {
+    switch (act) {
+      case "pillar": ui.pillar = el.dataset.id; route(); window.scrollTo(0, 0); break;
+      case "rate": setAnswer(camp, el.dataset.key, {answer: el.dataset.v}); keepScroll(route); break;
+      case "clear": setAnswer(camp, el.dataset.key, {answer: undefined}); keepScroll(route); break;
+      case "new-campaign": { const ref = currentRef(); if (!ref) return; const f = await newCampaignDialog(); if (!f) return;
+        const c = {id: uid(), ...f, status: "draft", createdAt: nowIso(), updatedAt: nowIso(), refKey: W.currentRef, referential: {id: ref.id, version: ref.version}, assets: [], answers: {}};
+        W.campaigns.push(c); save(true); ui.pillar = null; location.hash = `#/campagne/${encodeURIComponent(c.id)}/evaluation`; break; }
+      case "edit-camp": { const f = await newCampaignDialog(camp); if (!f) return; Object.assign(camp, f, {updatedAt: nowIso()}); save(true); route(); break; }
+      case "dup-camp": { const c = JSON.parse(JSON.stringify(camp)); c.id = uid(); c.name += " (copie)"; c.status = "draft"; c.createdAt = c.updatedAt = nowIso();
+        W.campaigns.push(c); save(true); toast("Campagne dupliquée."); location.hash = `#/campagne/${encodeURIComponent(c.id)}/infos`; break; }
+      case "del-camp": if (await confirmBox(`<h3>Supprimer « ${esc(camp.name)} » ?</h3><p>La campagne et toutes ses réponses seront effacées de ce navigateur. Cette action est définitive (sauf si vous avez une sauvegarde JSON).</p>`, "Supprimer", true)) {
+        W.campaigns = W.campaigns.filter(c => c.id !== camp.id); save(true); location.hash = "#/campagnes"; } break;
+      case "add-asset": { const a = await assetDialog(); if (!a) return; const asset = {id: uid(), ...a};
+        if (!isAssetScoped(camp) && Object.keys(camp.answers || {}).length) {
+          const moved = {}; for (const [k, v] of Object.entries(camp.answers)) moved[`asset:${asset.id}:criterion:${k}`] = v; camp.answers = moved; }
+        camp.assets = [...(camp.assets || []), asset]; camp.updatedAt = nowIso(); save(true); route(); break; }
+      case "edit-asset": { const a = camp.assets.find(x => x.id === el.dataset.id); const f = await assetDialog(a); if (!f) return; Object.assign(a, f); camp.updatedAt = nowIso(); save(true); route(); break; }
+      case "del-asset": { const a = camp.assets.find(x => x.id === el.dataset.id);
+        const n = Object.keys(answersForAsset(camp, a.id)).length;
+        if (!await confirmBox(`<h3>Retirer l'actif « ${esc(a.name)} » ?</h3><p>${n} réponse(s) de cet actif seront effacées.${camp.assets.length === 1 ? " C'est le dernier actif : la campagne repassera en notation globale, sans réponse." : ""}</p>`, "Retirer", true)) return;
+        camp.assets = camp.assets.filter(x => x.id !== a.id);
+        const prefix = `asset:${a.id}:criterion:`; for (const k of Object.keys(camp.answers)) if (k.startsWith(prefix)) delete camp.answers[k];
+        camp.updatedAt = nowIso(); save(true); route(); break; }
+      case "migrate": { const k = document.querySelector("[name=migrate]").value; const r = W.referentials[k];
+        const missing = Object.keys(camp.answers || {}).map(x => x.split(":criterion:").pop()).filter(id => !r.criteria.some(c => c.id === id));
+        if (!await confirmBox(`<h3>Migrer vers ${esc(r.version)} ?</h3><p>Les réponses sont conservées pour les critères de même identifiant.${missing.length ? ` <b>${new Set(missing).size} critère(s) n'existent pas</b> dans cette version : leurs réponses resteront stockées mais ne compteront plus.` : ""}</p>`, "Migrer")) return;
+        camp.refKey = k; camp.referential = {id: r.id, version: r.version}; camp.updatedAt = nowIso(); save(true); route(); break; }
+      case "export-camp": download(`resiliometre_${slug(camp.name)}_${today()}.json`, JSON.stringify(nativeExport([camp]), null, 2)); break;
+      case "export-openirn": download(`openirn_${slug(camp.name)}_${today()}.json`, JSON.stringify(openIrnExport(camp), null, 2)); break;
+      case "export-all": download(`resiliometre_espace_${today()}.json`, JSON.stringify(nativeExport(W.campaigns), null, 2)); break;
+      case "print": window.print(); break;
+      case "import-file": importFile(await pickFile(".json,.xlsx,application/json")); break;
+      case "import-xlsx": importFile(await pickFile(".xlsx,.json")); break;
+      case "check-remote": { const st = $("#remoteState"); st.textContent = "Interrogation du GitLab de l'aDRI…"; el.disabled = true;
+        try { remoteInfo = await remoteLatest(); route(); }
+        catch (err) { st.innerHTML = `<span style="color:#b3261e">${esc(err.message)} Vous pouvez importer le fichier .xlsx manuellement.</span>`; el.disabled = false; } break; }
+      case "update-remote": { const st = $("#remoteState"); st.textContent = `Téléchargement de ${remoteInfo.fileName}…`; el.disabled = true;
+        try { const buf = await downloadRemote(remoteInfo); st.textContent = "Conversion et contrôle…";
+          const ref = await parseAdriWorkbook(buf, {...remoteInfo, type: "gitlab"}); await confirmInstall(ref, "GitLab aDRI"); }
+        catch (err) { st.innerHTML = `<span style="color:#b3261e">${esc(err.message)}</span>`; el.disabled = false; } break; }
+      case "use-ref": W.currentRef = el.dataset.key; save(true); route(); break;
+      case "del-ref": if (await confirmBox("<h3>Supprimer cette version du référentiel ?</h3><p>Aucune campagne ne l'utilise.</p>", "Supprimer", true)) { delete W.referentials[el.dataset.key]; save(true); route(); } break;
+      case "wipe": if (await confirmBox("<h3>Tout effacer ?</h3><p>Toutes les campagnes et tous les référentiels de ce navigateur seront supprimés définitivement.</p>", "Tout effacer", true)) {
+        W = emptyWorkspace(); save(true); location.hash = "#/campagnes"; route(); } break;
+    }
+  } catch (err) { console.error(err); toast("Erreur : " + err.message, 5000); }
+});
+document.addEventListener("input", e => {
+  const el = e.target;
+  if (el.dataset.input === "just") { const parts = location.hash.split("/"); const camp = campaignById(decodeURIComponent(parts[2] || ""));
+    if (camp) setAnswer(camp, el.dataset.key, {justification: el.value}); }
+  if (el.dataset.input === "refSearch") { ui.refSearch = el.value; const ref = currentRef(); const q = el.value.toLowerCase();
+    const crits = ref.criteria.filter(c => (!ui.refScope || c.scope === ui.refScope) && (!q || [c.code, c.label, c.description, c.recommendations].join(" ").toLowerCase().includes(q)));
+    $("#refList").innerHTML = refListHtml(ref, crits); }
+});
+document.addEventListener("change", e => {
+  const el = e.target, k = el.dataset.change; if (!k) return;
+  const parts = location.hash.split("/"), camp = campaignById(decodeURIComponent(parts[2] || ""));
+  if (k === "campFilter") { ui.campFilter = el.value; route(); }
+  if (k === "refScope") { ui.refScope = el.value; route(); }
+  if (k === "asset") { ui.asset = el.value; route(); }
+  if (k === "status" && camp) { camp.status = el.value; camp.statusUpdatedAt = camp.updatedAt = nowIso(); save(true); route(); toast(`Statut : ${STATUSES[camp.status]}.`); }
+});
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => { if (!e.target.closest("#dropZone")) { e.preventDefault(); if (e.dataTransfer.files[0]) importFile(e.dataTransfer.files[0]); } });
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+window.addEventListener("storage", e => { if (e.key === STORE_KEY) { W = load(); route(); } });
+
+if (!location.hash) location.hash = "#/campagnes";
+route();
+if (localStorage.getItem(STORE_KEY)) $("#saveState").textContent = "Données locales chargées";
+</script>
+</body>
+</html>
