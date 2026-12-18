@@ -56,6 +56,29 @@ A single HTML/CSS/JavaScript file with no library. The `.xlsx` workbook is read 
 - **IRN framework**: © aDRI (Association for Digital Resilience Initiative), licensed **CC BY-NC-ND 4.0**. It is **not** included in this repository: it is downloaded unchanged from the [official source](https://gitlab.com/digitalresilienceinitiative/adri-irn).
 - Résiliomètre is an **independent tool**: it is neither published nor endorsed by aDRI or the OpenIRN project, and it does not grant any certification.
 
+## 🔐 Security & resilience tools
+
+*Amazon affiliate links (amazon.com): if you buy through these links, the project earns a small commission at no extra cost to you. Hardware and reading for digital resilience and business continuity.*
+
+<table>
+<tr>
+<td align="center" width="33%">
+  <a href="https://www.amazon.com/dp/B0BVNRXFHT?linkCode=ll2&tag=koua29-20&ref_=as_li_ss_tl"><img src="assets/amazon-B0BVNRXFHT.jpg" width="200" alt="Yubico Security Key C NFC"></a><br>
+  <b><a href="https://www.amazon.com/dp/B0BVNRXFHT?linkCode=ll2&tag=koua29-20&ref_=as_li_ss_tl">Yubico Security Key C NFC</a></b><br><sub>FIDO2 / passkey hardware key (USB-C + NFC)</sub>
+</td>
+<td align="center" width="33%">
+  <a href="https://www.amazon.com/dp/B007JGB0EI?linkCode=ll2&tag=koua29-20&ref_=as_li_ss_tl"><img src="assets/amazon-B007JGB0EI.jpg" width="200" alt="Apricorn Aegis Padlock 1 TB"></a><br>
+  <b><a href="https://www.amazon.com/dp/B007JGB0EI?linkCode=ll2&tag=koua29-20&ref_=as_li_ss_tl">Apricorn Aegis Padlock 1 TB</a></b><br><sub>Hardware-encrypted (AES 256) backup drive</sub>
+</td>
+<td align="center" width="33%">
+  <a href="https://www.amazon.com/dp/1118326830?linkCode=ll2&tag=koua29-20&ref_=as_li_ss_tl"><img src="assets/amazon-1118326830.jpg" width="200" alt="Business Continuity For Dummies"></a><br>
+  <b><a href="https://www.amazon.com/dp/1118326830?linkCode=ll2&tag=koua29-20&ref_=as_li_ss_tl">Business Continuity For Dummies</a></b><br><sub>Business continuity planning guide</sub>
+</td>
+</tr>
+</table>
+
+<sub>En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises. · As an Amazon Associate I earn from qualifying purchases.</sub>
+
 ## ☕ Buy me a coffee
 
 This project is free and open source. If it helps you, you can say thanks

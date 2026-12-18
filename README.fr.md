@@ -56,6 +56,29 @@ Un unique fichier HTML/CSS/JavaScript sans bibliothèque. Le classeur `.xlsx` es
 - **Référentiel IRN** : © aDRI (Association for Digital Resilience Initiative), licence **CC BY-NC-ND 4.0**. Il n'est **pas** inclus dans ce dépôt : il est téléchargé tel quel depuis la [source officielle](https://gitlab.com/digitalresilienceinitiative/adri-irn).
 - Le Résiliomètre est un **outil indépendant** : il n'est ni édité ni approuvé par l'aDRI ni par le projet OpenIRN, et ne délivre aucune certification.
 
+## 🔐 Outils de sécurité et de résilience
+
+*Liens partenaires Amazon : si vous achetez via ces liens, le projet touche une petite commission, sans surcoût pour vous.*
+
+<table>
+<tr>
+<td align="center" width="33%">
+  <a href="https://www.amazon.fr/dp/B0BVNRXFHT?linkCode=ll2&tag=koua29-21&ref_=as_li_ss_tl"><img src="assets/amazon-B0BVNRXFHT.jpg" width="200" alt="Yubico Security Key C NFC"></a><br>
+  <b><a href="https://www.amazon.fr/dp/B0BVNRXFHT?linkCode=ll2&tag=koua29-21&ref_=as_li_ss_tl">Yubico Security Key C NFC</a></b><br><sub>Clé FIDO2 / passkeys (USB-C + NFC)</sub>
+</td>
+<td align="center" width="33%">
+  <a href="https://www.amazon.fr/dp/B007JGB0EI?linkCode=ll2&tag=koua29-21&ref_=as_li_ss_tl"><img src="assets/amazon-B007JGB0EI.jpg" width="200" alt="Apricorn Aegis Padlock 1 To"></a><br>
+  <b><a href="https://www.amazon.fr/dp/B007JGB0EI?linkCode=ll2&tag=koua29-21&ref_=as_li_ss_tl">Apricorn Aegis Padlock 1 To</a></b><br><sub>Disque chiffré AES 256 bits, code PIN</sub>
+</td>
+<td align="center" width="33%">
+  <a href="https://www.amazon.fr/dp/212465943X?linkCode=ll2&tag=koua29-21&ref_=as_li_ss_tl"><img src="assets/amazon-212465943X.jpg" width="200" alt="Plan de continuité des activités"></a><br>
+  <b><a href="https://www.amazon.fr/dp/212465943X?linkCode=ll2&tag=koua29-21&ref_=as_li_ss_tl">Plan de continuité des activités</a></b><br><sub>Méthode et outils de gestion de crise</sub>
+</td>
+</tr>
+</table>
+
+<sub>En tant que Partenaire Amazon, je réalise un bénéfice sur les achats remplissant les conditions requises. · As an Amazon Associate I earn from qualifying purchases.</sub>
+
 ## ☕ Offrez-moi un café
 
 Ce projet est gratuit et open source. S'il vous est utile, vous pouvez me remercier
